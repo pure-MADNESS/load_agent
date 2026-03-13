@@ -63,6 +63,8 @@ public:
 
     // load the data as necessary and set the fields of the json out variable
 
+    out["request"] = 50000;
+
     // This sets the agent_id field in the output json object, only when it is
     // not empty
     if (!_agent_id.empty()) out["agent_id"] = _agent_id;
