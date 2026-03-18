@@ -18,7 +18,9 @@
 #include <pugg/Kernel.h>
 
 // other includes as needed here
-
+#include "socialist.hpp"
+#include <atomic>
+#include <thread>
 // Define the name of the plugin
 #ifndef PLUGIN_NAME
 #define PLUGIN_NAME "load_agent"
@@ -34,6 +36,23 @@ using json = nlohmann::json;
 class Load_agentPlugin : public Filter<json, json> {
 
 public:
+
+  void ui_thread_func() {
+    _socialist.run_planner_ui(running); 
+    running = false;
+  }
+
+  Load_agentPlugin(){
+
+    ui_thread = thread(&Load_agentPlugin::ui_thread_func, this);
+  }
+
+  ~Load_agentPlugin(){
+    running = false;
+    if (ui_thread.joinable()) {
+        ui_thread.join();
+    }
+  }
 
   // Typically, no need to change this
   string kind() override { return PLUGIN_NAME; }
@@ -63,7 +82,7 @@ public:
 
     // load the data as necessary and set the fields of the json out variable
 
-    out["request"] = 50000;
+    out["request"] = 4000;
 
     // This sets the agent_id field in the output json object, only when it is
     // not empty
@@ -98,6 +117,9 @@ public:
 
 private:
   // Define the fields that are used to store internal resources
+  Socialist _socialist;
+  atomic<bool> running{true};
+  thread ui_thread;
   
 };
 

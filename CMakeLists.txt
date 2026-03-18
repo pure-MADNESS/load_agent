@@ -47,6 +47,12 @@ FetchContent_Declare(pugg
   EXCLUDE_FROM_ALL
 )
 
+FetchContent_Declare(socialist
+  GIT_REPOSITORY https://github.com/pure-MADNESS/socialist-lib.git
+  GIT_TAG        main
+  GIT_SHALLOW    TRUE
+)
+
 set(BUILD_TESTING OFF CACHE INTERNAL "")
 set(JSON_BuildTests OFF CACHE INTERNAL "")
 FetchContent_Declare(json
@@ -56,7 +62,7 @@ FetchContent_Declare(json
   EXCLUDE_FROM_ALL
 )
 
-FetchContent_MakeAvailable(pugg json)
+FetchContent_MakeAvailable(pugg json socialist)
 
 FetchContent_Populate(plugin 
   GIT_REPOSITORY https://github.com/pbosetti/mads_plugin.git
@@ -113,7 +119,7 @@ endif()
 include_directories(${json_SOURCE_DIR}/include)
 
 # These plugins are always build and use for testing
-add_plugin(load_agent)
+add_plugin(load_agent LIBS socialist)
 
 
 # INSTALL ######################################################################
