@@ -21,6 +21,7 @@
 #include "socialist.hpp"
 #include <atomic>
 #include <thread>
+#include <chrono>
 // Define the name of the plugin
 #ifndef PLUGIN_NAME
 #define PLUGIN_NAME "load_agent"
@@ -29,7 +30,10 @@
 // Load the namespaces
 using namespace std;
 using json = nlohmann::json;
+using namespace chrono;
 
+#define PERIOD_STRATEGY_UPDATE 60
+#define PERIOD 1
 
 // Plugin class. This shall be the only part that needs to be modified,
 // implementing the actual functionality
@@ -66,6 +70,9 @@ public:
   // return_type::critical: execution stops
   return_type load_data(json const &input, string topic = "", vector<unsigned char> const *blob = nullptr) override {
     // Do something with the input data
+
+    _socialist.listen(input, topic);
+
     return return_type::success;
   }
 
@@ -82,7 +89,27 @@ public:
 
     // load the data as necessary and set the fields of the json out variable
 
-    out["request"] = 4000;
+    auto now = steady_clock::now();
+    duration<double> elapsed = now - _last_time;
+    _last_time = now;
+    _time_accumulator += elapsed.count();
+    _time_accumulator_s += elapsed.count();
+
+    while(_time_accumulator_s >= PERIOD_STRATEGY_UPDATE){
+
+      _socialist.update_strategy();
+      _current_request = _socialist.get_current_request();
+      _time_accumulator_s -= PERIOD_STRATEGY_UPDATE;
+    }
+
+    while(_time_accumulator >= PERIOD){
+
+      out["hourly"]["requests"] = _socialist.get_all_requests();
+      out["hourly"]["flexibilities"] = _socialist.get_all_flex();
+      out["request"] = _current_request;
+
+      _time_accumulator -= PERIOD;
+    }
 
     // This sets the agent_id field in the output json object, only when it is
     // not empty
@@ -120,7 +147,12 @@ private:
   Socialist _socialist;
   atomic<bool> running{true};
   thread ui_thread;
-  
+
+  double _current_request = 0.0;
+
+  steady_clock::time_point _last_time = steady_clock::now();
+  double _time_accumulator = 0.0; 
+  double _time_accumulator_s = 0.0; 
 };
 
 
