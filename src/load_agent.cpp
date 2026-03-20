@@ -103,10 +103,11 @@ public:
 
       out["hourly"]["requests"] = _socialist.get_all_requests();
       out["hourly"]["flexibilities"] = _socialist.get_all_flex();
-      out["request"] = _current_request;
 
       _time_accumulator -= PERIOD;
     }
+
+    out["request"] = _current_request;
 
     // This sets the agent_id field in the output json object, only when it is
     // not empty
