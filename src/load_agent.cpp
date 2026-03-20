@@ -46,10 +46,7 @@ public:
     running = false;
   }
 
-  Load_agentPlugin(){
-
-    ui_thread = thread(&Load_agentPlugin::ui_thread_func, this);
-  }
+  Load_agentPlugin() : running(false) { }
 
   ~Load_agentPlugin(){
     running = false;
@@ -125,6 +122,11 @@ public:
     // provide sensible defaults for the parameters by setting e.g.
     _params["some_field"] = "default_value";
     // more here...
+
+    if (!running) {
+        running = true;
+        ui_thread = thread(&Load_agentPlugin::ui_thread_func, this);
+    }
 
     // then merge the defaults with the actually provided parameters
     // params needs to be cast to json
