@@ -68,7 +68,10 @@ public:
   return_type load_data(json const &input, string topic = "", vector<unsigned char> const *blob = nullptr) override {
     // Do something with the input data
 
-    _socialist.listen(input, topic);
+    if(_socialism){
+
+      _socialist.listen(input, topic);
+    }
 
     return return_type::success;
   }
@@ -94,7 +97,11 @@ public:
 
     while(_time_accumulator_s >= PERIOD_STRATEGY_UPDATE){
 
-      _socialist.update_strategy();
+      if(_socialism){
+
+        _socialist.update_strategy();
+      }
+      
       _current_request = _socialist.get_current_request();
       _time_accumulator_s -= PERIOD_STRATEGY_UPDATE;
     }
@@ -121,7 +128,7 @@ public:
     Filter::set_params(params);
 
     // provide sensible defaults for the parameters by setting e.g.
-    _params["some_field"] = "default_value";
+    _socialism = params["socialism"];
     // more here...
 
     if (!running) {
@@ -156,6 +163,8 @@ private:
   steady_clock::time_point _last_time = steady_clock::now();
   double _time_accumulator = 0.0; 
   double _time_accumulator_s = 0.0; 
+
+  bool _socialism = false;
 };
 
 
