@@ -110,16 +110,15 @@ public:
 
       out["hourly"]["requests"] = _socialist.get_all_requests();
       out["hourly"]["flexibilities"] = _socialist.get_all_flex();
-
+      out["request"] = _current_request;
       _time_accumulator -= PERIOD;
+
+      if (!_agent_id.empty()) out["agent_id"] = _agent_id;
+      return return_type::success;
     }
 
-    out["request"] = _current_request;
-
-    // This sets the agent_id field in the output json object, only when it is
-    // not empty
-    if (!_agent_id.empty()) out["agent_id"] = _agent_id;
-    return return_type::success;
+    return return_type::retry;
+    
   }
   
   void set_params(const json &params) override {
@@ -155,7 +154,7 @@ public:
 private:
   // Define the fields that are used to store internal resources
   Socialist _socialist;
-  atomic<bool> running{true};
+  atomic<bool> running{false};
   thread ui_thread;
 
   double _current_request = 0.0;
